@@ -1,0 +1,47 @@
+version: "3.8"
+ 
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: mydb
+      POSTGRES_USER: myuser
+      POSTGRES_PASSWORD: mypassword
+ 
+  app1:
+    build: ./app1
+    ports:
+      - "5000:5000"
+    depends_on:
+      - db
+ 
+  app2:
+    build: ./app2
+    ports:
+      - "4000:4000"
+ 
+  postgres-exporter:
+    image: quay.io/prometheuscommunity/postgres-exporter
+    environment:
+      DATA_SOURCE_NAME: "postgresql://myuser:mypassword@db:5432/mydb?sslmode=disable"
+    ports:
+      - "9187:9187"
+ 
+  prometheus:
+    image: prom/prometheus
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+ 
+  alertmanager:
+    image: prom/alertmanager
+    volumes:
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml
+    ports:
+      - "9093:9093"
+ 
+  grafana:
+    image: grafana/grafana
+    ports:
+      - "3000:3000"
