@@ -1,0 +1,29 @@
+name: CI-CD
+ 
+on:
+  push:
+    branches: [ "main" ]
+ 
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+ 
+    - name: Docker Login
+      run: echo "${{ secrets.DOCKER_PASS }}" | docker login -u pandreritik111 --password-stdin
+ 
+    - name: Build Images
+      run: |
+        docker build -t pandreritik111/flask-app ./app1
+        docker build -t pandreritik111/node-app ./app2
+ 
+    - name: Trivy Scan
+      uses: aquasecurity/trivy-action@master
+      with:
+        image-ref: pandreritik111/flask-app
+ 
+    - name: Push Images
+      run: |
+        docker push pandreritik111/flask-app
+        docker push pandreritik111/node-app
